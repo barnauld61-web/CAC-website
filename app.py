@@ -163,6 +163,18 @@ def create_ceo():
     if User.query.filter_by(username=name).first():raise SystemExit("Username already exists.")
     db.session.add(User(username=name,password_hash=generate_password_hash(pw),role="ceo",approved=True));db.session.commit();print("CEO account created.")
 
+# Render free web services do not support Blueprint pre-deploy commands.
+# Initialize the schema when Gunicorn imports this module, and create the CEO
+# account once when credentials are configured as Render environment variables.
+with app.app_context():
+    db.create_all()
+    ceo_name=os.environ.get("CEO_USERNAME")
+    ceo_password=os.environ.get("CEO_PASSWORD")
+    if ceo_name and ceo_password and len(ceo_password)>=16:
+        existing_ceo=User.query.filter_by(role="ceo").first()
+        if not existing_ceo and not User.query.filter_by(username=ceo_name).first():
+            db.session.add(User(username=ceo_name,password_hash=generate_password_hash(ceo_password),role="ceo",approved=True))
+            db.session.commit()
+
 if __name__=="__main__":
-    with app.app_context():db.create_all()
     app.run()
