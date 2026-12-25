@@ -5,7 +5,6 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app
-    releaseCommand: flask --app app init-db && flask --app app create-ceo
     envVars:
       - key: DATABASE_URL
         fromDatabase:
