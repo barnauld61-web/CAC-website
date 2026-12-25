@@ -157,7 +157,9 @@ def create_ceo():
     name=os.environ.get("CEO_USERNAME");pw=os.environ.get("CEO_PASSWORD")
     if not name or not pw or len(pw)<16:raise SystemExit("Set CEO_USERNAME and CEO_PASSWORD (16+ characters) as environment variables.")
     db.create_all()
-    if User.query.filter_by(role="ceo").first():raise SystemExit("CEO already exists; refusing duplicate.")
+    if User.query.filter_by(role="ceo").first():
+        print("CEO account already exists; leaving it unchanged.")
+        return
     if User.query.filter_by(username=name).first():raise SystemExit("Username already exists.")
     db.session.add(User(username=name,password_hash=generate_password_hash(pw),role="ceo",approved=True));db.session.commit();print("CEO account created.")
 
